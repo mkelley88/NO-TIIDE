@@ -197,6 +197,25 @@ namespace TIIDE.Compile
             return file83;
         }
 
+        // Lazily-built cache of the whole Tokens table, so detokenizing does not
+        // open a database connection per token.
+        private static Dictionary<int, string> _tokenCache;
+
+        private static Dictionary<int, string> GetTokenCache()
+        {
+            if (_tokenCache == null)
+            {
+                Dictionary<int, string> cache = new Dictionary<int, string>();
+                foreach (TokenModel token in SqliteDataAccess.GetAllTokens())
+                {
+                    if (!cache.ContainsKey(token.Integer))
+                        cache.Add(token.Integer, token.String);
+                }
+                _tokenCache = cache;
+            }
+            return _tokenCache;
+        }
+
         /// <summary>
         /// Convert token integer to string
         /// </summary>
@@ -204,16 +223,11 @@ namespace TIIDE.Compile
         /// <returns>String object</returns>
         public static string IntegerToString(int i)
         {
-            try
-            {
-                var token = SqliteDataAccess.FindTokenByInteger(i)[0];
-                return token.String;
-            }
-            catch
-            {
-                Console.WriteLine("ERROR: Attempt to access integer {0} | hex {1} in database failed.", i, i.ToString("x4"));
-                return "[?|" + i.ToString("X4") + "]";
-            }
+            string tokenString;
+            if (GetTokenCache().TryGetValue(i, out tokenString))
+                return tokenString;
+            Console.WriteLine("ERROR: Attempt to access integer {0} | hex {1} in database failed.", i, i.ToString("x4"));
+            return "[?|" + i.ToString("X4") + "]";
         }
 
         // TODO: THIS IS INCOMPLETE

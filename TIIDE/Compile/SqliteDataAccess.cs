@@ -78,6 +78,19 @@ namespace TIIDE.Compile
             }
         }
 
+        /// <summary>
+        /// Load every token from the DB in one query, for building an in-memory cache.
+        /// </summary>
+        /// <returns>All token rows.</returns>
+        public static List<TokenModel> GetAllTokens()
+        {
+            using (IDbConnection cnn = new SQLiteConnection(LoadConnectionString()))
+            {
+                var output = cnn.Query<TokenModel>("select * from Tokens", new DynamicParameters());
+                return output.ToList();
+            }
+        }
+
         private static string LoadConnectionString(string id = "Default")
         {
             return ConfigurationManager.ConnectionStrings [id].ConnectionString;
