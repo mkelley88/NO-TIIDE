@@ -58,7 +58,7 @@ namespace TIIDE.Compile
         internal static string ReverseCompile(List<byte> byteList)
         {
             int tokenInteger = 0;
-            string allbytes = "";
+            StringBuilder allbytes = new StringBuilder();
             try
             {   // Iterate through bytes
                 for (int i = 0; i < byteList.Count; i++)
@@ -80,7 +80,7 @@ namespace TIIDE.Compile
                         tokenInteger = (0x00 << 8) + byteList [i];
                     }
                     // Get the string from the database and append it to the variable
-                    allbytes += IntegerToString(tokenInteger);
+                    allbytes.Append(IntegerToString(tokenInteger));
                 }
             }
             catch (ArgumentOutOfRangeException)
@@ -89,7 +89,7 @@ namespace TIIDE.Compile
             }
 
             //Console.WriteLine("First byte: {0} - {1}", byteList[0], byteList[0].ToString("X2"));
-            return allbytes;
+            return allbytes.ToString();
         }
 
         /// <summary>
@@ -102,7 +102,7 @@ namespace TIIDE.Compile
         {
             ProgressReportModel report = new ProgressReportModel();
             int tokenInteger = 0;
-            string allbytes = "";
+            StringBuilder allbytes = new StringBuilder();
 
             try
             {   // Iterate through bytes
@@ -125,7 +125,7 @@ namespace TIIDE.Compile
                         tokenInteger = (0x00 << 8) + byteList [i];
                     }
                     // Get the string from the database and append it to the variable
-                    allbytes += await Task.Run(() => IntegerToString(tokenInteger));
+                    allbytes.Append(await Task.Run(() => IntegerToString(tokenInteger)));
                     report.PercentageComplete = (i * 100) / byteList.Count;
                     progress.Report(report);
                 }
@@ -136,7 +136,7 @@ namespace TIIDE.Compile
             }
             report.PercentageComplete = 0;
             //Console.WriteLine("First byte: {0} - {1}", byteList[0], byteList[0].ToString("X2"));
-            return allbytes;
+            return allbytes.ToString();
         }
 
         /// <summary>

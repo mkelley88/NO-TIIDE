@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Text;
 using System.Windows.Forms;
 using TICalcLibrary;
 using TIIDE.Compile;
@@ -53,14 +54,16 @@ namespace TIIDE
 
         private void InsertLineNumbers()
         {
-            lineNumberDisplay.Text = "";
             int fLine = GetLineNumberOfFirstVisibleLine();
             int lLine = GetLineNumberOfLastVisibleLine();
 
+            StringBuilder lineNumbers = new StringBuilder();
             for (int i = fLine; i <= lLine; i++)
             {
-                lineNumberDisplay.Text += i + "\n";
+                lineNumbers.Append(i).Append('\n');
             }
+            // Assign once; setting Text per line re-renders the control on every append.
+            lineNumberDisplay.Text = lineNumbers.ToString();
         }
 
         private void MenuStrip1_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
@@ -112,30 +115,29 @@ namespace TIIDE
         private string ApplyHexOrderFormatting(string s)
         {
             int loops = s.Length / 16;
-            string o = "";
+            StringBuilder o = new StringBuilder(s.Length + loops + 1);
             Console.WriteLine("Length of document : {0}", s.Length);
             for (int i = 0; i < loops; i++)
             {
-                Console.WriteLine("loop {0}", i);
-                o += s.Substring(i * 16, 16) + (char)10;
+                o.Append(s, i * 16, 16).Append((char)10);
             }
             if (s.Length > (loops * 16))
             {
                 int r = s.Length - (loops * 16);
-                o += s.Substring(loops * 16, r);
+                o.Append(s, loops * 16, r);
             }
-            return o;
+            return o.ToString();
         }
 
         private string ApplyIDEFormatting(string s)
         {
             string[] t = s.Split(':');
-            string o = "";
+            StringBuilder o = new StringBuilder(s.Length + t.Length * 2);
             foreach (string sub in t)
             {
-                o += ":" + sub + (char)10;
+                o.Append(':').Append(sub).Append((char)10);
             }
-            return o;
+            return o.ToString();
         }
 
         private int GetLineNumberOfFirstVisibleLine()
