@@ -8,13 +8,14 @@ namespace TICalcLibrary
     public class TI83Model
     {
         /// <summary>
-        /// Use this file offset to get the file type (2 Bytes) from the TI-83 program file. 
-        /// This should read [**TI83**] or [**TI8F*}
+        /// Use this file offset to get the file type (8 Bytes) from the TI-83 program file.
+        /// This should read [**TI83**] or [**TI83F*]
         /// </summary>
         public int TypeOffset { get; } = 0;
 
-        /// Use the file offset to get the file type (2 Bytes) from the TI-83 program file. 
-        /// This should read [**TI83**] or [**TI8F*}
+        /// <summary>
+        /// Use the file offset to get the file type (8 Bytes) from the TI-83 program file.
+        /// This should read [**TI83**] or [**TI83F*]
         /// </summary>
         public string Type { get; set; }
 
@@ -70,6 +71,7 @@ namespace TICalcLibrary
 
         /// <summary>
         /// Used to get or set the checksum from the TI-83 program file.
+        /// One word (2 bytes, LSB first) at the very end of the file.
         /// </summary>
         public byte[] Checksum { get; set; }
 
