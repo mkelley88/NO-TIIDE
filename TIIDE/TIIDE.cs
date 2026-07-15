@@ -250,17 +250,22 @@ namespace TIIDE
 
         private async void OpenToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            if (ofd.ShowDialog() != DialogResult.OK || !File.Exists(ofd.FileName))
+                return;
+
             Progress<ProgressReportModel> progress = new Progress<ProgressReportModel>();
             progress.ProgressChanged += ReportProgress;
             rtxtbIDE.Enabled = false;
             statusLoadingBar2.Visible = true;
-            ofd.ShowDialog();
             rtxtbIDE.Text = $"Loading file {ofd.FileName}. Please wait...";
-            if (File.Exists(ofd.FileName))
+            try
             {
                 Console.WriteLine("Importing file {0}", ofd.FileName);
                 var watch = System.Diagnostics.Stopwatch.StartNew();
-                prgm83 = Compiler.GetTI83Object(new BinaryReader(File.OpenRead(ofd.FileName)));
+                using (BinaryReader reader = new BinaryReader(File.OpenRead(ofd.FileName)))
+                {
+                    prgm83 = Compiler.GetTI83Object(reader);
+                }
                 watch.Stop();
                 Console.WriteLine($"Read file to TI83Object took {watch.ElapsedMilliseconds} milliseconds.");
                 watch.Restart();
@@ -268,13 +273,20 @@ namespace TIIDE
                 watch.Stop();
                 Console.WriteLine($"Detokenize process took {watch.ElapsedMilliseconds} milliseconds.");
                 fileInformationToolStripMenuItem.Enabled = true;
+                prgm83.AssociatedFileName = ofd.FileName;
             }
-            prgm83.AssociatedFileName = ofd.FileName;
-            //Console.WriteLine("writing to ide");
-            // Apply standard formatting at load
-            rtxtbIDE.Text = ApplyIDEFormatting(programCode);
-            rtxtbIDE.Enabled = true;
-            statusLoadingBar2.Visible = false;
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to load {ofd.FileName}:\n{ex.Message}", "NO-TIIDE",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                // Apply standard formatting at load (restores previous code if the load failed)
+                rtxtbIDE.Text = ApplyIDEFormatting(programCode);
+                rtxtbIDE.Enabled = true;
+                statusLoadingBar2.Visible = false;
+            }
         }
 
         private void ReportProgress(object sender, ProgressReportModel e)
