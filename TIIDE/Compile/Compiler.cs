@@ -98,45 +98,53 @@ namespace TIIDE.Compile
         /// <param name="byteList"></param>
         /// <param name="progress"></param>
         /// <returns>List object</returns>
-        internal static async Task<string> ReverseCompileAsync(List<byte> byteList, IProgress<ProgressReportModel> progress)
+        internal static Task<string> ReverseCompileAsync(List<byte> byteList, IProgress<ProgressReportModel> progress)
         {
-            ProgressReportModel report = new ProgressReportModel();
-            int tokenInteger = 0;
-            string allbytes = "";
-
-            try
-            {   // Iterate through bytes
-                for (int i = 0; i < byteList.Count; i++)
-                {
-                    // If the first byte does not match here, branch to else and assume the first byte is 0x00.
-                    if (byteList [i].Equals(0xBB) || byteList [i].Equals(0xAA) || byteList [i].Equals(0x5C) ||
-                        byteList [i].Equals(0x5D) || byteList [i].Equals(0x5E) || byteList [i].Equals(0x60) ||
-                        byteList [i].Equals(0x61) || byteList [i].Equals(0x62) || byteList [i].Equals(0x63) ||
-                        byteList [i].Equals(0x7E) || byteList [i].Equals(0xEF))
-                    {
-                        // Combine the two bytes into an integer
-                        tokenInteger = (byteList [i] << 8) + byteList [i + 1];
-                        // Since we already read in the next byte, we increment our pointer by one to skip it.
-                        i++;
-                    }
-                    else
-                    {
-                        // Assume that the first byte is 0x00 and combine it with the current byte.
-                        tokenInteger = (0x00 << 8) + byteList [i];
-                    }
-                    // Get the string from the database and append it to the variable
-                    allbytes += await Task.Run(() => IntegerToString(tokenInteger));
-                    report.PercentageComplete = (i * 100) / byteList.Count;
-                    progress.Report(report);
-                }
-            }
-            catch (ArgumentOutOfRangeException)
+            // Run the whole loop on one background thread instead of a Task per token,
+            // and only report progress when the percentage actually changes.
+            return Task.Run(() =>
             {
-                Console.WriteLine("ReverseCompile(): Argument out of range! Are we losing data?");
-            }
-            report.PercentageComplete = 0;
-            //Console.WriteLine("First byte: {0} - {1}", byteList[0], byteList[0].ToString("X2"));
-            return allbytes;
+                ProgressReportModel report = new ProgressReportModel();
+                int tokenInteger = 0;
+                string allbytes = "";
+
+                try
+                {   // Iterate through bytes
+                    for (int i = 0; i < byteList.Count; i++)
+                    {
+                        // If the first byte does not match here, branch to else and assume the first byte is 0x00.
+                        if (byteList [i].Equals(0xBB) || byteList [i].Equals(0xAA) || byteList [i].Equals(0x5C) ||
+                            byteList [i].Equals(0x5D) || byteList [i].Equals(0x5E) || byteList [i].Equals(0x60) ||
+                            byteList [i].Equals(0x61) || byteList [i].Equals(0x62) || byteList [i].Equals(0x63) ||
+                            byteList [i].Equals(0x7E) || byteList [i].Equals(0xEF))
+                        {
+                            // Combine the two bytes into an integer
+                            tokenInteger = (byteList [i] << 8) + byteList [i + 1];
+                            // Since we already read in the next byte, we increment our pointer by one to skip it.
+                            i++;
+                        }
+                        else
+                        {
+                            // Assume that the first byte is 0x00 and combine it with the current byte.
+                            tokenInteger = (0x00 << 8) + byteList [i];
+                        }
+                        // Get the string from the database and append it to the variable
+                        allbytes += IntegerToString(tokenInteger);
+                        int percentage = (i * 100) / byteList.Count;
+                        if (percentage != report.PercentageComplete)
+                        {
+                            report.PercentageComplete = percentage;
+                            progress.Report(report);
+                        }
+                    }
+                }
+                catch (ArgumentOutOfRangeException)
+                {
+                    Console.WriteLine("ReverseCompile(): Argument out of range! Are we losing data?");
+                }
+                //Console.WriteLine("First byte: {0} - {1}", byteList[0], byteList[0].ToString("X2"));
+                return allbytes;
+            });
         }
 
         /// <summary>
