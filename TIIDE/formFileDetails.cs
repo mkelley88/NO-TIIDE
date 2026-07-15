@@ -6,10 +6,9 @@ namespace TIIDE
 {
     public partial class FormFileDetails : Form
     {
-        public FormFileDetails(TI83Model pgrm83)
+        public FormFileDetails(TI83Model prgm83)
         {
             InitializeComponent();
-            TI83Model prgm83 = TIIDE.prgm83;
             lblFileNameText.Text = prgm83.AssociatedFileName;
             lblProgramNameText.Text = prgm83.Name;
             lblCommentText.Text = prgm83.Comment;
