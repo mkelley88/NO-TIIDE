@@ -64,10 +64,12 @@ namespace TIIDE.Compile
                 for (int i = 0; i < byteList.Count; i++)
                 {
                     // If the first byte does not match here, branch to else and assume the first byte is 0x00.
-                    if (byteList [i].Equals(0xBB) || byteList [i].Equals(0xAA) || byteList [i].Equals(0x5C) ||
+                    // The lookahead requires a following byte; a trailing prefix byte is treated as a one-byte token.
+                    if ((i + 1) < byteList.Count &&
+                        (byteList [i].Equals(0xBB) || byteList [i].Equals(0xAA) || byteList [i].Equals(0x5C) ||
                         byteList [i].Equals(0x5D) || byteList [i].Equals(0x5E) || byteList [i].Equals(0x60) ||
                         byteList [i].Equals(0x61) || byteList [i].Equals(0x62) || byteList [i].Equals(0x63) ||
-                        byteList [i].Equals(0x7E) || byteList [i].Equals(0xEF))
+                        byteList [i].Equals(0x7E) || byteList [i].Equals(0xEF)))
                     {
                         // Combine the two bytes into an integer
                         tokenInteger = (byteList [i] << 8) + byteList [i + 1];
@@ -109,10 +111,12 @@ namespace TIIDE.Compile
                 for (int i = 0; i < byteList.Count; i++)
                 {
                     // If the first byte does not match here, branch to else and assume the first byte is 0x00.
-                    if (byteList [i].Equals(0xBB) || byteList [i].Equals(0xAA) || byteList [i].Equals(0x5C) ||
+                    // The lookahead requires a following byte; a trailing prefix byte is treated as a one-byte token.
+                    if ((i + 1) < byteList.Count &&
+                        (byteList [i].Equals(0xBB) || byteList [i].Equals(0xAA) || byteList [i].Equals(0x5C) ||
                         byteList [i].Equals(0x5D) || byteList [i].Equals(0x5E) || byteList [i].Equals(0x60) ||
                         byteList [i].Equals(0x61) || byteList [i].Equals(0x62) || byteList [i].Equals(0x63) ||
-                        byteList [i].Equals(0x7E) || byteList [i].Equals(0xEF))
+                        byteList [i].Equals(0x7E) || byteList [i].Equals(0xEF)))
                     {
                         // Combine the two bytes into an integer
                         tokenInteger = (byteList [i] << 8) + byteList [i + 1];
