@@ -18,11 +18,11 @@ namespace TIIDE.Compile
         /// <returns>A list element.</returns>
         public static List<TokenModel> FindTokenByInteger(int tokenInteger = 0)
         {
-            string sqlFindTokenByInteger = "select * from Tokens where Integer is " + tokenInteger.ToString();
+            string sqlFindTokenByInteger = "select * from Tokens where Integer = @Integer";
 
             using (IDbConnection cnn = new SQLiteConnection(LoadConnectionString()))
             {
-                var output = cnn.Query<TokenModel>(sqlFindTokenByInteger, new DynamicParameters());
+                var output = cnn.Query<TokenModel>(sqlFindTokenByInteger, new { Integer = tokenInteger });
                 return output.ToList();
             }
         }
@@ -35,11 +35,11 @@ namespace TIIDE.Compile
         /// <returns>A list element.</returns>
         public static async Task<List<TokenModel>> FindTokenByIntegerAsync(int tokenInteger = 0)
         {
-            string sqlFindTokenByInteger = "select * from Tokens where Integer is " + tokenInteger.ToString();
+            string sqlFindTokenByInteger = "select * from Tokens where Integer = @Integer";
 
             using (IDbConnection cnn = new SQLiteConnection(LoadConnectionString()))
             {
-                var output = await Task.Run(() => cnn.Query<TokenModel>(sqlFindTokenByInteger, new DynamicParameters()));
+                var output = await Task.Run(() => cnn.Query<TokenModel>(sqlFindTokenByInteger, new { Integer = tokenInteger }));
                 return output.ToList();
             }
         }
@@ -52,11 +52,11 @@ namespace TIIDE.Compile
         /// <returns>A list element.</returns>
         public static List<TokenModel> FindTokenByString(string tokenString = "")
         {
-            string sqlFindTokenByString = "select * from Tokens where String is \"" + tokenString + "\"";
+            string sqlFindTokenByString = "select * from Tokens where String = @String";
 
             using (IDbConnection cnn = new SQLiteConnection(LoadConnectionString()))
             {
-                var output = cnn.Query<TokenModel>(sqlFindTokenByString, new DynamicParameters());
+                var output = cnn.Query<TokenModel>(sqlFindTokenByString, new { String = tokenString });
                 return output.ToList();
             }
         }
@@ -70,10 +70,10 @@ namespace TIIDE.Compile
         /// <returns>A list element.</returns>
         public static List<TokenModel> FindTokenByHex(string HighByte, string LowByte)
         {
-            string sqlFindTokenByHex = "select * from Tokens where HighByte = \"" + HighByte + "\" and LowByte = \"" + LowByte + "\"";
+            string sqlFindTokenByHex = "select * from Tokens where HighByte = @HighByte and LowByte = @LowByte";
             using (IDbConnection cnn = new SQLiteConnection(LoadConnectionString()))
             {
-                var output = cnn.Query<TokenModel>(sqlFindTokenByHex, new DynamicParameters());
+                var output = cnn.Query<TokenModel>(sqlFindTokenByHex, new { HighByte, LowByte });
                 return output.ToList();
             }
         }
