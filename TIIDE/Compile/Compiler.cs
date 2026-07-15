@@ -187,10 +187,10 @@ namespace TIIDE.Compile
             else
                 file83.ProtectFlag = false;
 
-            // Load program [Checksum]
-            byte[] prgmChecksum = new byte[16];
-            int checksumOffset = file83.DataLength - 16;
-            for (int i = 0; i < 16; i++)
+            // Load program [Checksum] (one word, the last two bytes of the file, LSB first)
+            byte[] prgmChecksum = new byte[2];
+            int checksumOffset = byteList.Count - 2;
+            for (int i = 0; i < 2; i++)
                 prgmChecksum [i] = byteList [i + checksumOffset];
             file83.Checksum = prgmChecksum;
 
