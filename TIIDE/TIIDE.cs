@@ -226,7 +226,10 @@ namespace TIIDE
 
         private void FontSizeComboBox_TextChanged(object sender, EventArgs e)
         {
-            int size = int.Parse(FontSizeComboBox.Text);
+            int size;
+            // TextChanged fires on every keystroke, so the box may hold an empty or partial value.
+            if (!int.TryParse(FontSizeComboBox.Text, out size) || size < 4 || size > 128)
+                return;
             Font fontArial = new Font("Arial", size, FontStyle.Regular);
             rtxtbIDE.Font = fontArial;
             lineNumberDisplay.Font = fontArial;
