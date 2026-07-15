@@ -175,9 +175,8 @@ namespace TIIDE.Compile
             file83.DataLength = (prgmDataLength [1] << 8) + prgmDataLength [0];
 
             // Load program [Data]
-            //List<byte> prgmData = new List<byte>();
             byte[] prgmData = new byte[file83.DataLength];
-            for (int i = 2; i < (file83.DataLength); i++)
+            for (int i = 0; i < file83.DataLength; i++)
                 prgmData [i] = byteList [i + file83.DataOffset];
             file83.Data = prgmData;
 
