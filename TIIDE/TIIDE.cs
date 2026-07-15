@@ -174,13 +174,16 @@ namespace TIIDE
         private void LineStartSyntaxCorrection()
         {
             Console.WriteLine("Running Correction");
+            bool corrected = false;
             string[] lines = rtxtbIDE.Lines;
             for (int i = 0; i < lines.Length; i++)
             {
                 string line = lines[i];
-                if (!line.StartsWith(":")) { lines [i] = ":" + line; Console.WriteLine("Line " + i + " - Corrected. Was -" + line); }
+                if (!line.StartsWith(":")) { lines [i] = ":" + line; corrected = true; Console.WriteLine("Line " + i + " - Corrected. Was -" + line); }
             }
-            if (rtxtbIDE.Lines != lines) { rtxtbIDE.Lines = lines; }
+            // rtxtbIDE.Lines returns a fresh array on every get, so comparing it to
+            // our copy is always unequal; track whether anything changed instead.
+            if (corrected) { rtxtbIDE.Lines = lines; }
         }
 
         private void OpenTIProjectFileToolStripMenuItem_Click(object sender, EventArgs e)
